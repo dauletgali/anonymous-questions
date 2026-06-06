@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Ask Me Anonymous Question/Задай мне анонимный вопрос/ Маған анонимді сұрақ қой</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: white;
+      padding: 28px;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #666;
+      margin-bottom: 22px;
+      font-size: 15px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 16px;
+      font-size: 18px;
+      border: 1px solid #ddd;
+      border-radius: 14px;
+      resize: vertical;
+      outline: none;
+      font-family: Arial, sans-serif;
+    }
+
+    textarea:focus {
+      border-color: #111;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 15px;
+      font-size: 18px;
+      border: none;
+      border-radius: 14px;
+      background: #111;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #333;
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 14px;
+      min-height: 22px;
+      font-size: 15px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Ask me anonymously</h1>
+    <p>I will not see your name. Write anything you want to ask.</p>
+
+    <form id="questionForm">
+      <textarea
+        id="question"
+        placeholder="Type your question here..."
+        maxlength="2000"
+        required
+      ></textarea>
+
+      <!-- Honeypot anti-spam field. Real users will not see this. -->
+      <input
+        class="hidden"
+        type="text"
+        id="website"
+        autocomplete="off"
+        tabindex="-1"
+      />
+
+      <button id="sendButton" type="submit">Click to send it</button>
+      <div class="status" id="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfYtuZayeh4XS-oDtdNV3QltvkzcOB5uWiE2j8BFU3x9TKaQBkwFw1jO58D4OdST8mig/exec";
+
+    const form = document.getElementById("questionForm");
+    const questionInput = document.getElementById("question");
+    const websiteInput = document.getElementById("website");
+    const button = document.getElementById("sendButton");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const question = questionInput.value.trim();
+
+      if (question.length < 2) {
+        status.textContent = "Please write a real question.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Sending...";
+      status.textContent = "";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            question: question,
+            website: websiteInput.value,
+            userAgent: navigator.userAgent
+          })
+        });
+
+        questionInput.value = "";
+        status.textContent = "Sent. Thank you!";
+        button.textContent = "Click to send it";
+
+      } catch (error) {
+        status.textContent = "Something went wrong. Please try again.";
+        button.textContent = "Click to send it";
+      }
+
+      button.disabled = false;
+    });
+  </script>
+</body>
+</html>
